@@ -44,6 +44,37 @@
 
 ---
 
+## 📸 界面预览
+
+<table>
+  <tr>
+    <td width="58%"><img src="docs/screenshots/capsule.png" alt="悬浮胶囊" /></td>
+    <td width="42%"><img src="docs/screenshots/dock.png" alt="贴边同心圆 Dock" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>🫧 悬浮胶囊 —— 双进度条实时显示剩余额度</sub></td>
+    <td align="center"><sub>🎯 贴边隐藏 —— 同心圆 Dock（外圈 Codex / 内圈 Gemini）</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/dashboard-overview.png" alt="大盘 - 概览" /></td>
+    <td><img src="docs/screenshots/dashboard-codex.png" alt="大盘 - Codex 详情" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>📊 展开大盘 —— 概览页签</sub></td>
+    <td align="center"><sub>📈 Codex 详情 —— Token 趋势 + 活跃日历</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/dashboard-gemini.png" alt="大盘 - Gemini 详情" /></td>
+    <td><img src="docs/screenshots/settings.png" alt="大盘 - 设置" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>🔮 Gemini 详情 —— 周/5小时额度分桶</sub></td>
+    <td align="center"><sub>⚙️ 设置 —— 主题 / 透明度 / 路径配置</sub></td>
+  </tr>
+</table>
+
+---
+
 - **悬浮胶囊**：双并行进度条，屏幕置顶、可拖拽、可贴边吸附
 - **贴边同心圆**：贴边后收起为同心圆（外圈 Codex / 内圈 Gemini），直观显示剩余额度
 - **展开大盘**：概览 / Codex 详情 / Gemini 详情 / 设置 四个页签

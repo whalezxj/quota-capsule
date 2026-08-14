@@ -5,6 +5,7 @@ import { parseCodexQuota } from './parsers/codex';
 import { parseGeminiQuota } from './parsers/gemini';
 import { loadSettings, saveSettings, AppSettings } from './config';
 import { QuotaSnapshot, EdgeState } from '../src/types/quota';
+import { runCaptureSequence } from './capture';
 
 app.commandLine.appendSwitch('disable-gpu-shader-disk-cache');
 app.commandLine.appendSwitch('disable-http-cache');
@@ -500,7 +501,50 @@ ipcMain.on('close-window', () => {
   }
 });
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  createWindow();
+
+  // Automated README screenshot capture (dev-only tooling, gated by env flag).
+  // Runs the real app with real data, drives every UI state, then quits.
+  if (process.env.QC_CAPTURE === '1' && mainWindow) {
+    const win = mainWindow;
+    win.webContents.once('did-finish-load', () => {
+      runCaptureSequence({
+        win,
+        outDir: path.join(app.getAppPath(), 'docs', 'screenshots'),
+        expand: (expanded) => {
+          isExpanded = expanded;
+          if (expanded) {
+            currentEdge = null;
+            isHiddenToEdge = false;
+            snappedWorkArea = null;
+            notifyEdgeState();
+          }
+          setWindowDimensions(expanded);
+          win.webContents.send('toggle-expand-state', expanded);
+        },
+        forceDock: () => {
+          isExpanded = false;
+          currentEdge = 'right';
+          isHiddenToEdge = true;
+          snappedWorkArea = null;
+          notifyEdgeState();
+        },
+        stopTimers: () => {
+          if (refreshIntervalTimer) { clearInterval(refreshIntervalTimer); refreshIntervalTimer = null; }
+          if (mouseCheckTimer) { clearInterval(mouseCheckTimer); mouseCheckTimer = null; }
+        },
+      }).then(() => {
+        isQuitting = true;
+        app.quit();
+      }).catch((err) => {
+        console.error('[capture] sequence failed:', err);
+        isQuitting = true;
+        app.quit();
+      });
+    });
+  }
+});
 
 app.on('before-quit', () => {
   isQuitting = true;

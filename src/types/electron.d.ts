@@ -29,6 +29,7 @@ export interface IElectronAPI {
   setTransparency: (opacity: number) => void;
   onQuotaUpdate: (callback: (data: QuotaSnapshot) => void) => () => void;
   onEdgeStateChange: (callback: (state: EdgeState) => void) => () => void;
+  onToggleExpandState: (callback: (expanded: boolean) => void) => () => void;
 }
 
 declare global {

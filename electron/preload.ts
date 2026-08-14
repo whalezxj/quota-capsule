@@ -28,4 +28,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.removeListener('edge-state-changed', listener);
     };
   },
+  onToggleExpandState: (callback: (expanded: boolean) => void) => {
+    const listener = (_event: unknown, expanded: boolean) => callback(expanded);
+    ipcRenderer.on('toggle-expand-state', listener);
+    return () => {
+      ipcRenderer.removeListener('toggle-expand-state', listener);
+    };
+  },
 });

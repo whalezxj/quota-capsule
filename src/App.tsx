@@ -65,7 +65,9 @@ const AppInner: React.FC = () => {
     if (window.electronAPI?.onQuotaUpdate) {
       const unsub1 = window.electronAPI.onQuotaUpdate(setSnapshot);
       const unsub2 = window.electronAPI?.onEdgeStateChange?.(setEdgeState);
-      return () => { unsub1(); unsub2?.(); };
+      // Sync renderer state when expand/collapse is driven from main (e.g. tray menu)
+      const unsub3 = window.electronAPI?.onToggleExpandState?.(setIsExpanded);
+      return () => { unsub1(); unsub2?.(); unsub3?.(); };
     }
   }, []);
 
