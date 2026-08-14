@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, screen, shell } from 'electron';
 import path from 'path';
+import fs from 'fs';
 import { parseCodexQuota } from './parsers/codex';
 import { parseGeminiQuota } from './parsers/gemini';
 import { loadSettings, saveSettings, AppSettings } from './config';
@@ -195,10 +196,29 @@ function startRefreshTimer(minutes: number) {
   }, minutes * 60 * 1000);
 }
 
+// Loads the crisp multi-resolution ICO tray icon from bundled assets,
+// falling back to an embedded PNG so the tray always renders.
+function loadTrayIcon(): Electron.NativeImage {
+  const candidates = [
+    path.join(app.getAppPath(), 'assets', 'tray-icon.ico'),
+    path.join(__dirname, '..', 'assets', 'tray-icon.ico'),
+  ];
+  for (const p of candidates) {
+    try {
+      if (fs.existsSync(p)) {
+        const img = nativeImage.createFromPath(p);
+        if (!img.isEmpty()) return img;
+      }
+    } catch {
+      // keep searching
+    }
+  }
+  const fallbackPng = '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';
+  return nativeImage.createFromDataURL(`data:image/png;base64,${fallbackPng}`);
+}
+
 function createTray() {
-  // Programmatic capsule icon (64x64 PNG base64) — works cross-platform
-  const iconBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAD+ElEQVR4nO2bP2gUURDGD40aDBJRohJCYiQJRiJGPLAQJFZikUoLbYKFCFoFBSsJYiMiVinExhRiIRYqFjb+KWzURkEiIkowCCpCFFSQa578FlYul3375u3t7lxuT/gswt3ufN/7Zt7s25tSyfGvbdWarR2dm45v7B6c2dw38hT0Du8zjYgt/aOviK+rZ/juug3dk6vbO0Zd/GKJQ1qbVL1AkPa1nWNe5Du7ei9oB542cMWKlW3rY4nzgWZYdRtIEZxtFaCZyVeLEOmEZrS9DdSFJQVPO6i8wc5WKOvXonugPFfY1V/kAv7TDkQLOL+Q9g8RpEEjt7Z5oCWAdgDaaAmQ1422HRo3A0cOm8GJo2Z46nQkhk5NBJ8By1oAyG4/e8KMTJ8zow8umfKb64mw+8lVs/PG+UCcrERJTQBI77g8GQSdlLALe55PB6LiooYQoK98ILBtlqTjxMAZ/fsP6giAxQkib+JRwHksRi4CkIsaKy5xBIuSqQAorU3UhV23L3q5QSQAF+TCSYM69v6OmZp/bK59eWkeLXwwL37OW8Fnrnx+Zk5+vJ/4fjiUopyKAJD33crGZmcCwpCtVCp1YfbX10CQ8Xe3vFNCIoJTAJ+VZ9XufX9bN2kbcAjC+ojgSodYAdhmpCueJfEoIUgraU1IJAD2ka76wt/fuZGvBqkhiTFud7AKQAvqujB21CBeDZwnSQUvAeiuJJVdm7yPE+hYxQJgGdcFyUNt4iFIQepQXLw4WiwADxzLZfWlLqA3EAvg2vq4mTbhWtBzuFybmgB0a9qEa0FKpiaAawdg69MmXAsWJclOECmApAH69GdBnXQ1XK2yrSGKFEDSBJ2Ze6hOOsTNb6+d8dqaIWsjJHkAyrP9tYGHJdcWCGzPBFYBOHdzXVS7IFL5JeQ5x/BuhaXtcFgU86wJND7S5wD2/7gnwlgB+KLP8RduyFIIiJN2klUP4ToTcJ4HcAHfw08KJIGm9ZSI1Xnw8iFejun/vQRIKkJ1emBXBKFZcYnCZyCMm/iuL2kf8mIBehMejWlAehTmLUAI6SmRBijavu8HEr0Y4bxAukPkAZyZ9N1hXa/GuKnr0TlL0N5Kcz0TAaodQauZR41gW6ax8cnzzAWIEoMUSeMVGkWNlab2pEU6UwFqQVEiVRAFEqwehKJAOoU/luA79b75bQgBGh0tAfj5uHYQqgIU/neCjJJoB6GFnqG9P0pMV2kHogUWv8RomXYgWmDxg5mBItYB7P9/doi5Ou2A8gYzUovmhopUDJkTWDI5xh+K0BNgfetILfNDzSwC5J1jtDihGYsitvcapmaYii9pB57GqlPwnHPDcUIwWLWcxIB0OELvIv4PR1ZUq+blSA8AAAAASUVORK5CYII=';
-  const icon = nativeImage.createFromDataURL(`data:image/png;base64,${iconBase64}`);
+  const icon = loadTrayIcon();
   tray = new Tray(icon);
   tray.setToolTip('AI 订阅额度监控胶囊');
 

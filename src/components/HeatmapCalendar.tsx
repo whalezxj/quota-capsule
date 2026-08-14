@@ -13,6 +13,7 @@ type CalendarDimension = 'year-days' | 'year-months' | 'month-days';
 
 interface HoveredCell {
   dateStr: string;
+  displayTitle?: string;
   isActive: boolean;
   intensity: number;
   tokens?: { total: number; input: number; output: number };
@@ -80,7 +81,7 @@ export const HeatmapCalendar: React.FC<HeatmapCalendarProps> = ({
         className="fixed z-[999] pointer-events-none bg-[var(--bg-input)] border border-[var(--border)] rounded-lg px-3 py-2 shadow-xl text-xs"
         style={{ left: hovered.x, top, transform }}
       >
-        <div className="font-semibold text-[var(--text)] mb-1">{formatDate(hovered.dateStr)}</div>
+        <div className="font-semibold text-[var(--text)] mb-1">{hovered.displayTitle || formatDate(hovered.dateStr)}</div>
         {hovered.tokens && hovered.tokens.input + hovered.tokens.output > 0 ? (
           <div className="space-y-0.5 text-[var(--text-muted)]">
             <div className="flex justify-between gap-3"><span>总 Token</span><span className="font-mono text-[var(--text)] font-semibold">{formatTokens(hovered.tokens.total)}</span></div>
@@ -89,7 +90,9 @@ export const HeatmapCalendar: React.FC<HeatmapCalendarProps> = ({
           </div>
         ) : (
           <div className="text-[var(--text-muted)]">
-            {hovered.isActive ? <span className="text-emerald-400 font-semibold">🔥 活跃</span> : <span>未活动</span>}
+            {hovered.isActive
+              ? <span className="text-emerald-400 font-semibold">🔥 活跃{hovered.displayTitle && hovered.tokens && hovered.tokens.total > 0 ? ` ${hovered.tokens.total} 天` : ''}</span>
+              : <span>未活动</span>}
           </div>
         )}
         <div className="mt-1 pt-1 border-t border-[var(--border)] text-[10px] text-[var(--text-muted)]">
@@ -102,6 +105,7 @@ export const HeatmapCalendar: React.FC<HeatmapCalendarProps> = ({
 
   const formatDate = (ds: string) => {
     const d = new Date(ds);
+    if (isNaN(d.getTime())) return ds; // not a real date (e.g. month label) — show as-is
     return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
   };
   const formatTokens = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
@@ -170,7 +174,7 @@ export const HeatmapCalendar: React.FC<HeatmapCalendarProps> = ({
 
   // ========== YEAR-MONTHS (bar chart, pixel-height bars) ==========
   const renderYearMonths = () => {
-    const months: { label: string; active: number; isCurrent: boolean }[] = [];
+    const months: { label: string; active: number; isCurrent: boolean; year: number; monthIdx: number }[] = [];
     let totalActive = 0;
     for (let i = 11; i >= 0; i--) {
       const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
@@ -183,7 +187,7 @@ export const HeatmapCalendar: React.FC<HeatmapCalendarProps> = ({
         if (activeSet.has(ds)) active++;
       }
       totalActive += active;
-      months.push({ label, active, isCurrent: y === today.getFullYear() && m === today.getMonth() });
+      months.push({ label, active, isCurrent: y === today.getFullYear() && m === today.getMonth(), year: y, monthIdx: m });
     }
     const maxActive = Math.max(1, ...months.map(m => m.active));
     const BAR_MAX = 90; // px
@@ -200,7 +204,7 @@ export const HeatmapCalendar: React.FC<HeatmapCalendarProps> = ({
               <div key={i} className="flex-1 h-full flex flex-col items-center justify-end gap-1"
                 onMouseEnter={e => {
                   const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                  setHovered({ dateStr: `${m.label}月`, isActive: m.active > 0, intensity: m.active > 0 ? Math.max(1, Math.min(4, Math.round((m.active / maxActive) * 4))) : 0, tokens: { total: m.active, input: 0, output: 0 }, x: rect.left + rect.width / 2, y: rect.top, cellBottom: rect.bottom });
+                  setHovered({ dateStr: `${m.year}-${String(m.monthIdx + 1).padStart(2, '0')}-01`, displayTitle: `${m.year}年${m.monthIdx + 1}月`, isActive: m.active > 0, intensity: m.active > 0 ? Math.max(1, Math.min(4, Math.round((m.active / maxActive) * 4))) : 0, tokens: { total: m.active, input: 0, output: 0 }, x: rect.left + rect.width / 2, y: rect.top, cellBottom: rect.bottom });
                 }}>
                 <span className="text-[10px] font-mono text-[var(--text-muted)] leading-none">{m.active > 0 ? `${m.active}` : ''}</span>
                 <div className="w-full rounded-t transition-all"

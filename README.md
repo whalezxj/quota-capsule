@@ -2,6 +2,10 @@
 
 一个开源的 Windows 桌面悬浮胶囊应用，实时监控 **OpenAI Codex (ChatGPT)** 与 **Google Gemini (Antigravity)** 的订阅剩余额度、历史 Token 消耗与活跃日期。
 
+<p align="center">
+  <img src="assets/icon-preview.png" width="128" height="128" alt="Quota Capsule Icon" />
+</p>
+
 - **悬浮胶囊**：双并行进度条，屏幕置顶、可拖拽、可贴边吸附
 - **贴边同心圆**：贴边后收起为同心圆（外圈 Codex / 内圈 Gemini），直观显示剩余额度
 - **展开大盘**：概览 / Codex 详情 / Gemini 详情 / 设置 四个页签
@@ -23,6 +27,7 @@
 | 🌓 多主题 | 暗色 / 亮色 / 跟随系统 |
 | ⚙️ 路径配置 | Codex / Gemini / agy 本地路径可自定义 |
 | 🚀 开机自启 | 系统登录后自动后台启动 |
+| 🗂️ 系统托盘 | 关闭即隐藏到托盘，显示/隐藏/退出均由托盘菜单操作，任务栏不占位 |
 
 ---
 
@@ -69,9 +74,24 @@ npm start
 ### 打包为 Windows 安装包
 
 ```bash
-npm run build
-npx electron-builder --win
+npm run dist        # 构建 + 打包，输出到 release/（NSIS 安装包 + 便携版）
 ```
+
+仅打包不生成安装器（调试用）：
+
+```bash
+npm run pack
+```
+
+### 重新生成应用 / 托盘图标
+
+图标由脚本程序化生成（深色徽章 + 绿/蓝双胶囊进度条，多尺寸 ICO）：
+
+```bash
+npm run icons
+```
+
+产物：`assets/tray-icon.ico`（托盘）、`build/icon.ico`（安装包/EXE）、`assets/icon-preview.png`（预览）。
 
 ---
 
