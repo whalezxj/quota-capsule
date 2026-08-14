@@ -1,10 +1,48 @@
 # 💊 Quota Capsule — AI 订阅额度悬浮监控
 
+<p align="center">
+  <a href="https://github.com/whalezxj/quota-capsule/releases/latest">
+    <img src="https://img.shields.io/github/v/release/whalezxj/quota-capsule?style=flat-square&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=34d399" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/whalezxj/quota-capsule/releases">
+    <img src="https://img.shields.io/github/downloads/whalezxj/quota-capsule/total?style=flat-square&label=%E4%B8%8B%E8%BD%BD%E9%87%8F&color=38bdf8" alt="Downloads" />
+  </a>
+  <img src="https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows-0078D6?style=flat-square" alt="Platform" />
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/%E5%8D%8F%E8%AE%AE-MIT-f59e0b?style=flat-square" alt="MIT License" />
+  </a>
+</p>
+
 一个开源的 Windows 桌面悬浮胶囊应用，实时监控 **OpenAI Codex (ChatGPT)** 与 **Google Gemini (Antigravity)** 的订阅剩余额度、历史 Token 消耗与活跃日期。
 
 <p align="center">
   <img src="assets/icon-preview.png" width="128" height="128" alt="Quota Capsule Icon" />
 </p>
+
+---
+
+## 📥 下载安装
+
+**Windows 用户无需任何环境，直接下载安装即可：**
+
+<p align="center">
+  <a href="https://github.com/whalezxj/quota-capsule/releases/latest/download/Quota.Capsule.Setup.1.0.0.exe">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD%E5%AE%89%E8%A3%85%E5%8C%85-Setup%20%E7%89%88-10b981?style=for-the-badge" alt="Download Setup" />
+  </a>
+  <a href="https://github.com/whalezxj/quota-capsule/releases/latest/download/Quota.Capsule.1.0.0.exe">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD%E4%BE%BF%E6%90%BA%E7%89%88-%E5%85%8D%E5%AE%89%E8%A3%85-38bdf8?style=for-the-badge" alt="Download Portable" />
+  </a>
+</p>
+
+| 版本 | 说明 |
+|---|---|
+| **Setup 安装包** | 标准安装，可选安装目录，自动创建桌面/开始菜单快捷方式 |
+| **便携版** | 双击即用，免安装，适合放在 U 盘或绿色软件目录 |
+
+> 💡 应用未做代码签名，如 Windows SmartScreen 弹出蓝色警告，点 **「更多信息」→「仍要运行」** 即可。
+> 其他版本见 [全部 Release](https://github.com/whalezxj/quota-capsule/releases)。开发者请继续往下看源码运行方式。
+
+---
 
 - **悬浮胶囊**：双并行进度条，屏幕置顶、可拖拽、可贴边吸附
 - **贴边同心圆**：贴边后收起为同心圆（外圈 Codex / 内圈 Gemini），直观显示剩余额度
