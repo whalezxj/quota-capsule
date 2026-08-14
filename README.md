@@ -1,0 +1,160 @@
+# 💊 Quota Capsule — AI 订阅额度悬浮监控
+
+一个开源的 Windows 桌面悬浮胶囊应用，实时监控 **OpenAI Codex (ChatGPT)** 与 **Google Gemini (Antigravity)** 的订阅剩余额度、历史 Token 消耗与活跃日期。
+
+- **悬浮胶囊**：双并行进度条，屏幕置顶、可拖拽、可贴边吸附
+- **贴边同心圆**：贴边后收起为同心圆（外圈 Codex / 内圈 Gemini），直观显示剩余额度
+- **展开大盘**：概览 / Codex 详情 / Gemini 详情 / 设置 四个页签
+- **历史分析**：近 30 天 Token 消耗趋势图 + GitHub 风格活跃日历（年按天 / 年按月 / 本月按天 三种维度）
+- **多主题**：暗色 / 亮色 / 跟随系统
+- **开源友好**：本地数据路径可配置，适配不同操作系统与安装位置
+
+---
+
+## ✨ 功能特性
+
+| 功能 | 说明 |
+|---|---|
+| 🫧 悬浮胶囊 | 双并行进度条展示 Codex / Gemini 剩余额度，可拖拽、置顶 |
+| 🎯 贴边吸附 | 拖到屏幕边缘自动吸附，收起为同心圆 |
+| 📊 概览大盘 | 概览 / Codex / Gemini / 设置 多页签 |
+| 📈 Token 趋势 | 近 30 天 Input / Output / Reasoning Token 消耗图 |
+| 🔥 活跃日历 | 年按天(52周) / 年按月(12月) / 本月按天 三种维度 |
+| 🌓 多主题 | 暗色 / 亮色 / 跟随系统 |
+| ⚙️ 路径配置 | Codex / Gemini / agy 本地路径可自定义 |
+| 🚀 开机自启 | 系统登录后自动后台启动 |
+
+---
+
+## 📦 技术栈
+
+- **桌面框架**：Electron 33
+- **前端**：React 18 + TypeScript + Vite + Tailwind CSS
+- **图表**：Recharts
+- **图标**：Lucide React
+
+---
+
+## 🚀 快速开始
+
+### 环境要求
+
+- Node.js >= 18
+- npm
+
+### 安装依赖
+
+```bash
+npm install
+```
+
+> 国内网络建议配置镜像：
+> ```bash
+> npm install --registry=https://registry.npmmirror.com
+> ```
+
+### 开发模式
+
+```bash
+npm run dev
+```
+
+### 生产构建
+
+```bash
+npm run build
+npm start
+```
+
+### 打包为 Windows 安装包
+
+```bash
+npm run build
+npx electron-builder --win
+```
+
+---
+
+## ⚙️ 配置说明
+
+应用首次启动会在用户目录创建配置文件：
+
+```
+~/.quota-capsule/config.json
+```
+
+配置项：
+
+| 字段 | 说明 | 默认值 |
+|---|---|---|
+| `paths.codexDir` | Codex 数据目录 | `~/.codex` |
+| `paths.geminiDir` | Gemini 数据目录 | `~/.gemini` |
+| `paths.agyExePath` | agy CLI 可执行文件路径 | 平台默认 |
+| `refreshIntervalMinutes` | 刷新间隔 | 15 |
+| `theme` | 主题 | dark |
+| `alwaysOnTop` | 窗口置顶 | true |
+| `autoStart` | 开机自启 | false |
+
+也可以在应用「设置」页签中直接修改并保存。
+
+---
+
+## 🔌 数据来源
+
+### OpenAI Codex
+
+从本地 Codex CLI 数据目录解析：
+- `~/.codex/auth.json` — 订阅套餐类型（Plus / Pro / Team）
+- `~/.codex/sessions/**/*.jsonl` — Token 消耗、额度使用率、重置时间
+
+### Google Gemini (Antigravity)
+
+- 通过 `agy -p "/usage" --output-format json` 获取实时配额
+- 从 `~/.gemini/tmp/**/*.jsonl` 解析活跃日期
+
+---
+
+## 📁 项目结构
+
+```
+quota-capsule/
+├── electron/               # Electron 主进程
+│   ├── main.ts             # 窗口管理、托盘、贴边吸附
+│   ├── preload.ts          # 安全桥接
+│   ├── config.ts           # 配置管理
+│   └── parsers/
+│       ├── codex.ts        # Codex 日志解析
+│       └── gemini.ts       # Gemini/agy 解析
+├── src/                    # React 渲染进程
+│   ├── App.tsx
+│   ├── contexts/
+│   │   └── ThemeContext.tsx # 主题管理
+│   ├── components/
+│   │   ├── CapsuleWidget.tsx    # 悬浮胶囊
+│   │   ├── DashboardPanel.tsx   # 展开大盘
+│   │   ├── ConcentricDock.tsx   # 贴边同心圆
+│   │   ├── TokenChart.tsx       # Token 趋势图
+│   │   ├── HeatmapCalendar.tsx  # 活跃日历
+│   │   └── OfficialLogos.tsx    # 官方 Logo
+│   └── types/
+├── package.json
+├── vite.config.ts
+├── tailwind.config.js
+└── README.md
+```
+
+---
+
+## 🤝 贡献
+
+欢迎提交 Issue 和 Pull Request。
+
+## 📄 开源协议
+
+[MIT License](./LICENSE)
+
+---
+
+## ⚠️ 免责声明
+
+本工具仅读取本地数据与官方 CLI 输出，不存储、不上传任何账号凭证。仅供个人学习与技术研究使用。
