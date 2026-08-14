@@ -2,6 +2,8 @@
   "name": "quota-capsule",
   "version": "1.0.0",
   "description": "Desktop floating capsule for OpenAI Codex & Gemini Antigravity quota monitoring",
+  "author": "whalezxj",
+  "license": "MIT",
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
